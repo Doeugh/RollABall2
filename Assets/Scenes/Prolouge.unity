@@ -2626,6 +2626,7 @@ GameObject:
   - component: {fileID: 447781223}
   - component: {fileID: 447781222}
   - component: {fileID: 447781221}
+  - component: {fileID: 447781224}
   m_Layer: 0
   m_Name: Cylinder (1)
   m_TagString: Untagged
@@ -2724,6 +2725,21 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 447781219}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &447781224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 447781219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e2a817e3de1c3747b91828e9ecdf2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  minBrightness: 2
+  maxBrightness: 2.2
+  pulseSpeed: 2
 --- !u!1 &480946324
 GameObject:
   m_ObjectHideFlags: 0
@@ -5000,6 +5016,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1735242068412932396, guid: 72afa3b27c80b0a499c6e8c85912ec1d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 24c913e0f4783b0499a85019caa3975e, type: 2}
     - target: {fileID: 4838064104262479079, guid: 72afa3b27c80b0a499c6e8c85912ec1d, type: 3}
       propertyPath: m_Name
       value: PlayerMinigame
