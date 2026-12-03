@@ -5,9 +5,7 @@ using UnityEngine.SceneManagement;
 
 public class DalgonaShapeTransporter : MonoBehaviour
 {
-    public PlayableDirector dalgonaCircle;
-    public PlayableDirector dalgonaTriangle;
-    public PlayableDirector dalgonaStar;
+    public PlayableDirector dalgonaCutscene;
 
     public string circleScene;
     public string triangleScene;
@@ -16,17 +14,22 @@ public class DalgonaShapeTransporter : MonoBehaviour
     public GameObject cutsceneCamera;
     public GameObject skipPrompt;
 
-    private PlayableDirector selectedCutscene;
-    private string selectedScene;
-
     private bool cutsceneStarted = false;
     private bool cutsceneFinished = false;
 
+    private string selectedScene;
+
     private void Start()
     {
-        cutsceneCamera.SetActive(false);
+        if (cutsceneCamera != null)
+        {
+            cutsceneCamera.SetActive(false);
+        }
 
-        skipPrompt.SetActive(false);
+        if (skipPrompt != null)
+        {
+            skipPrompt.SetActive(false);
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -38,45 +41,18 @@ public class DalgonaShapeTransporter : MonoBehaviour
 
         if (other.CompareTag("Player"))
         {
-            RandomizeCutscene();
+            StartCutscene();
         }
-    }
-
-    private void RandomizeCutscene()
-    {
-        int randomShape = Random.Range(0, 3);
-
-        switch (randomShape)
-        {
-            case 0:
-                selectedCutscene = dalgonaCircle;
-                selectedScene = circleScene;
-                Debug.Log("Selected Dalgona Circle!");
-                break;
-
-            case 1:
-                selectedCutscene = dalgonaTriangle;
-                selectedScene = triangleScene;
-                Debug.Log("Selected Dalgona Triangle!");
-                break;
-
-            case 2:
-                selectedCutscene = dalgonaStar;
-                selectedScene = starScene;
-                Debug.Log("Selected Dalgona Star!");
-                break;
-        }
-
-        StartCutscene();
     }
 
     private void StartCutscene()
     {
         cutsceneStarted = true;
 
-        if (selectedCutscene == null)
+        if (dalgonaCutscene == null)
         {
-            Debug.LogError("Selected Dalgona cutscene is missing!");
+            Debug.LogError("Dalgona cutscene is missing!");
+            ChooseRandomScene();
             LoadDestinationScene();
             return;
         }
@@ -91,8 +67,8 @@ public class DalgonaShapeTransporter : MonoBehaviour
             skipPrompt.SetActive(true);
         }
 
-        selectedCutscene.stopped += OnTimelineFinished;
-        selectedCutscene.Play();
+        dalgonaCutscene.stopped += OnTimelineFinished;
+        dalgonaCutscene.Play();
     }
 
     private void Update()
@@ -102,7 +78,8 @@ public class DalgonaShapeTransporter : MonoBehaviour
             return;
         }
 
-        if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
+        if (Keyboard.current != null &&
+            Keyboard.current.enterKey.wasPressedThisFrame)
         {
             SkipCutscene();
         }
@@ -110,10 +87,9 @@ public class DalgonaShapeTransporter : MonoBehaviour
 
     private void SkipCutscene()
     {
-        if (selectedCutscene != null)
+        if (dalgonaCutscene != null)
         {
-            selectedCutscene.time = selectedCutscene.duration;
-            selectedCutscene.Evaluate();
+            dalgonaCutscene.Stop();
         }
 
         EndCutscene();
@@ -133,14 +109,9 @@ public class DalgonaShapeTransporter : MonoBehaviour
 
         cutsceneFinished = true;
 
-        if (selectedCutscene != null)
+        if (dalgonaCutscene != null)
         {
-            selectedCutscene.stopped -= OnTimelineFinished;
-
-            if (selectedCutscene.state == PlayState.Playing)
-            {
-                selectedCutscene.Stop();
-            }
+            dalgonaCutscene.stopped -= OnTimelineFinished;
         }
 
         if (skipPrompt != null)
@@ -148,12 +119,18 @@ public class DalgonaShapeTransporter : MonoBehaviour
             skipPrompt.SetActive(false);
         }
 
-        if (cutsceneCamera != null)
-        {
-            cutsceneCamera.SetActive(false);
-        }
-
+        ChooseRandomScene();
         LoadDestinationScene();
+    }
+
+
+    private void ChooseRandomScene()
+    {
+        string[] scenes = { circleScene, triangleScene, starScene };
+
+        selectedScene = scenes[Random.Range(0, scenes.Length)];
+
+        Debug.Log("Randomly selected destination: " + selectedScene);
     }
 
     private void LoadDestinationScene()
@@ -164,15 +141,15 @@ public class DalgonaShapeTransporter : MonoBehaviour
         }
         else
         {
-            Debug.LogError("No destination scene assigned for the selected Dalgona shape!");
+            Debug.LogError("No destination scene was selected or assigned!");
         }
     }
 
     private void OnDestroy()
     {
-        if (selectedCutscene != null)
+        if (dalgonaCutscene != null)
         {
-            selectedCutscene.stopped -= OnTimelineFinished;
+            dalgonaCutscene.stopped -= OnTimelineFinished;
         }
     }
 }
